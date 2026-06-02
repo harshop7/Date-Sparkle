@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { DayPicker } from "react-day-picker";
-import "react-day-picker/style.css";
 
 type Props = {
   date: Date | null;
@@ -17,13 +15,111 @@ const timeOptions = [
   { id: "Late Night", label: "Late Night", emoji: "✨", sub: "Drinks & stars" },
 ];
 
+const DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const MONTHS = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December",
+];
+
+function MiniCalendar({
+  selected,
+  onSelect,
+}: {
+  selected: Date | undefined;
+  onSelect: (d: Date) => void;
+}) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const [viewYear, setViewYear] = useState(today.getFullYear());
+  const [viewMonth, setViewMonth] = useState(today.getMonth());
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+  const prevMonth = () => {
+    if (viewMonth === 0) { setViewMonth(11); setViewYear(y => y - 1); }
+    else setViewMonth(m => m - 1);
+  };
+  const nextMonth = () => {
+    if (viewMonth === 11) { setViewMonth(0); setViewYear(y => y + 1); }
+    else setViewMonth(m => m + 1);
+  };
+
+  const cells: (number | null)[] = [
+    ...Array(firstDay).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+
+  const isSameDay = (d: Date, day: number) =>
+    selected &&
+    selected.getFullYear() === viewYear &&
+    selected.getMonth() === viewMonth &&
+    selected.getDate() === day;
+
+  const isPast = (day: number) => {
+    const d = new Date(viewYear, viewMonth, day);
+    return d < today;
+  };
+
+  return (
+    <div className="bg-white/95 rounded-2xl p-5 select-none" style={{ boxShadow: "0 4px 24px rgba(196,54,90,0.10)", minWidth: 280 }}>
+      <div className="flex items-center justify-between mb-4">
+        <button
+          onClick={prevMonth}
+          className="w-8 h-8 rounded-full flex items-center justify-center text-pink-400 hover:bg-pink-50 transition-colors cursor-pointer border-0 outline-none text-lg"
+        >‹</button>
+        <span className="font-semibold text-gray-700 text-sm">
+          {MONTHS[viewMonth]} {viewYear}
+        </span>
+        <button
+          onClick={nextMonth}
+          className="w-8 h-8 rounded-full flex items-center justify-center text-pink-400 hover:bg-pink-50 transition-colors cursor-pointer border-0 outline-none text-lg"
+        >›</button>
+      </div>
+
+      <div className="grid grid-cols-7 mb-2">
+        {DAYS.map(d => (
+          <div key={d} className="text-center text-xs font-semibold text-pink-300 py-1">{d}</div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-y-1">
+        {cells.map((day, i) => {
+          if (!day) return <div key={`e-${i}`} />;
+          const past = isPast(day);
+          const sel = isSameDay(selected!, day);
+          return (
+            <button
+              key={day}
+              disabled={past}
+              onClick={() => !past && onSelect(new Date(viewYear, viewMonth, day))}
+              className={`w-8 h-8 mx-auto rounded-full text-sm font-medium transition-all border-0 outline-none flex items-center justify-center
+                ${past ? "text-gray-300 cursor-not-allowed" : "cursor-pointer"}
+                ${sel
+                  ? "text-white"
+                  : past
+                    ? ""
+                    : "text-gray-700 hover:bg-pink-50 hover:text-pink-600"
+                }`}
+              style={sel ? { background: "linear-gradient(135deg, #e05c84, #c4365a)" } : {}}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Step2Date({ date, time, onChange, onNext }: Props) {
   const [localDate, setLocalDate] = useState<Date | undefined>(date ?? undefined);
   const [localTime, setLocalTime] = useState(time);
 
-  const handleDate = (d: Date | undefined) => {
+  const handleDate = (d: Date) => {
     setLocalDate(d);
-    onChange(d ?? null, localTime);
+    onChange(d, localTime);
   };
 
   const handleTime = (t: string) => {
@@ -47,10 +143,10 @@ export default function Step2Date({ date, time, onChange, onNext }: Props) {
       <motion.h2
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.15 }}
+        transition={{ delay: 0.1 }}
         className="text-4xl sm:text-5xl font-bold mb-2 leading-tight"
         style={{
-          fontFamily: "'DM Serif Display', Georgia, serif",
+          fontFamily: "Georgia, serif",
           background: "linear-gradient(135deg, #c4365a 0%, #e05c84 100%)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
@@ -63,49 +159,30 @@ export default function Step2Date({ date, time, onChange, onNext }: Props) {
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.25 }}
+        transition={{ delay: 0.2 }}
         className="text-pink-400 mb-8 text-base"
       >
-        Pick a date and a time that works for you
+        Pick a date and a time ✨
       </motion.p>
 
       <motion.div
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.3 }}
+        transition={{ delay: 0.25 }}
         className="flex flex-col md:flex-row gap-6 w-full items-start justify-center"
       >
-        <div
-          className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 flex-shrink-0"
-          style={{ boxShadow: "0 4px 24px rgba(196, 54, 90, 0.10)" }}
-        >
-          <DayPicker
-            mode="single"
-            selected={localDate}
-            onSelect={handleDate}
-            disabled={{ before: new Date() }}
-            styles={{
-              day_button: {
-                borderRadius: "50%",
-                fontFamily: "'DM Sans', sans-serif",
-              },
-            }}
-            classNames={{
-              selected: "rdp-selected-pink",
-              today: "rdp-today-pink",
-            }}
-            style={{ "--rdp-accent-color": "#e05c84", "--rdp-accent-background-color": "#fde4ee" } as React.CSSProperties}
-          />
-        </div>
+        <MiniCalendar selected={localDate} onSelect={handleDate} />
 
         <div className="flex flex-col gap-3 w-full md:w-64">
-          <p className="text-left text-sm font-semibold text-pink-600 mb-1 uppercase tracking-wide">What time?</p>
+          <p className="text-left text-xs font-semibold text-pink-500 uppercase tracking-widest mb-1">
+            What time?
+          </p>
           {timeOptions.map((opt, i) => (
             <motion.button
               key={opt.id}
               initial={{ x: 20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.35 + i * 0.07 }}
+              transition={{ delay: 0.3 + i * 0.07 }}
               onClick={() => handleTime(opt.id)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-all cursor-pointer outline-none ${
                 localTime === opt.id
@@ -114,7 +191,7 @@ export default function Step2Date({ date, time, onChange, onNext }: Props) {
               }`}
               style={
                 localTime === opt.id
-                  ? { boxShadow: "0 0 0 3px rgba(224, 92, 132, 0.20), 0 2px 12px rgba(224, 92, 132, 0.15)" }
+                  ? { boxShadow: "0 0 0 3px rgba(224,92,132,0.18), 0 2px 12px rgba(224,92,132,0.12)" }
                   : {}
               }
             >
@@ -126,13 +203,11 @@ export default function Step2Date({ date, time, onChange, onNext }: Props) {
                 <div className="text-xs text-pink-300">{opt.sub}</div>
               </div>
               {localTime === opt.id && (
-                <motion.div
+                <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   className="ml-auto text-pink-500 text-sm font-bold"
-                >
-                  ✓
-                </motion.div>
+                >✓</motion.span>
               )}
             </motion.button>
           ))}
@@ -142,15 +217,15 @@ export default function Step2Date({ date, time, onChange, onNext }: Props) {
       <motion.button
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: canProceed ? 1 : 0.4, y: 0 }}
-        transition={{ delay: 0.6 }}
-        whileHover={canProceed ? { scale: 1.05, boxShadow: "0 8px 30px rgba(196, 54, 90, 0.4)" } : {}}
+        transition={{ delay: 0.55 }}
+        whileHover={canProceed ? { scale: 1.05, boxShadow: "0 8px 30px rgba(196,54,90,0.4)" } : {}}
         whileTap={canProceed ? { scale: 0.97 } : {}}
         onClick={canProceed ? onNext : undefined}
         disabled={!canProceed}
         className="mt-8 px-10 py-4 text-lg font-semibold text-white rounded-full border-0 outline-none"
         style={{
           background: "linear-gradient(135deg, #e05c84 0%, #c4365a 100%)",
-          boxShadow: canProceed ? "0 4px 20px rgba(196, 54, 90, 0.35)" : "none",
+          boxShadow: canProceed ? "0 4px 20px rgba(196,54,90,0.35)" : "none",
           cursor: canProceed ? "pointer" : "not-allowed",
         }}
       >

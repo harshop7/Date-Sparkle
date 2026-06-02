@@ -37,7 +37,7 @@ export default function Step3Food({ activity, onChange, onFinish }: Props) {
         transition={{ delay: 0.1 }}
         className="text-4xl sm:text-5xl font-bold mb-2 leading-tight"
         style={{
-          fontFamily: "'DM Serif Display', Georgia, serif",
+          fontFamily: "Georgia, serif",
           background: "linear-gradient(135deg, #c4365a 0%, #e05c84 100%)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
@@ -71,15 +71,15 @@ export default function Step3Food({ activity, onChange, onFinish }: Props) {
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.96 }}
             onClick={() => onChange(act.id)}
-            className={`flex flex-col items-center gap-2 px-4 py-5 rounded-2xl border-2 cursor-pointer outline-none transition-all ${
+            className={`relative flex flex-col items-center gap-2 px-4 py-5 rounded-2xl border-2 cursor-pointer outline-none transition-all ${
               activity === act.id
                 ? "border-pink-400 bg-pink-50"
                 : "border-pink-100 bg-white/80 hover:border-pink-200"
             }`}
             style={
               activity === act.id
-                ? { boxShadow: "0 0 0 3px rgba(224, 92, 132, 0.20), 0 4px 16px rgba(224, 92, 132, 0.18)" }
-                : { boxShadow: "0 2px 8px rgba(196, 54, 90, 0.06)" }
+                ? { boxShadow: "0 0 0 3px rgba(224,92,132,0.20), 0 4px 16px rgba(224,92,132,0.18)" }
+                : { boxShadow: "0 2px 8px rgba(196,54,90,0.06)" }
             }
           >
             <span className="text-3xl">{act.emoji}</span>
@@ -94,7 +94,8 @@ export default function Step3Food({ activity, onChange, onFinish }: Props) {
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                className="absolute top-2 right-2 w-5 h-5 rounded-full bg-pink-500 flex items-center justify-center text-white text-xs font-bold"
+                className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                style={{ background: "linear-gradient(135deg, #e05c84, #c4365a)" }}
               >
                 ✓
               </motion.div>
@@ -107,14 +108,14 @@ export default function Step3Food({ activity, onChange, onFinish }: Props) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: canProceed ? 1 : 0.4, y: 0 }}
         transition={{ delay: 0.75 }}
-        whileHover={canProceed ? { scale: 1.05, boxShadow: "0 8px 30px rgba(196, 54, 90, 0.4)" } : {}}
+        whileHover={canProceed ? { scale: 1.05, boxShadow: "0 8px 30px rgba(196,54,90,0.4)" } : {}}
         whileTap={canProceed ? { scale: 0.97 } : {}}
         onClick={canProceed ? onFinish : undefined}
         disabled={!canProceed}
         className="px-12 py-4 text-lg font-semibold text-white rounded-full border-0 outline-none"
         style={{
           background: "linear-gradient(135deg, #e05c84 0%, #c4365a 100%)",
-          boxShadow: canProceed ? "0 4px 20px rgba(196, 54, 90, 0.35)" : "none",
+          boxShadow: canProceed ? "0 4px 20px rgba(196,54,90,0.35)" : "none",
           cursor: canProceed ? "pointer" : "not-allowed",
         }}
       >
