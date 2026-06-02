@@ -1,9 +1,11 @@
 {
-  "buildCommand": "pnpm --filter @workspace/date-planner run build",
-  "outputDirectory": "artifacts/date-planner/dist/public",
   "installCommand": "pnpm install",
-  "framework": null,
+  "buildCommand": "cd artifacts/date-planner && pnpm run build",
+  "outputDirectory": "artifacts/date-planner/dist",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
